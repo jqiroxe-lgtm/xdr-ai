@@ -91,7 +91,6 @@ export const ModelSelector: React.FC<ModelSelectorProps> = ({
                 placeholder="Search Groq & OpenRouter..."
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                autoFocus
               />
             </div>
           )}
