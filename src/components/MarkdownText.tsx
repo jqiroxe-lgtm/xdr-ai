@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import React, { memo, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 
 interface MarkdownTextProps {
   text: string;
 }
 
-function CodeBlock({ lang, code }: { lang: string; code: string }) {
+const CodeBlock = memo(({ lang, code }: { lang: string; code: string }) => {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -24,7 +24,7 @@ function CodeBlock({ lang, code }: { lang: string; code: string }) {
         <span>{lang || 'code'}</span>
         <button type="button" className="icon-btn-xs" onClick={handleCopy}>
           {copied ? <Check size={13} /> : <Copy size={13} />}
-          <span>{copied ? 'Copiado' : 'Copiar'}</span>
+          <span>{copied ? 'Copied' : 'Copy'}</span>
         </button>
       </div>
       <pre>
@@ -32,7 +32,7 @@ function CodeBlock({ lang, code }: { lang: string; code: string }) {
       </pre>
     </div>
   );
-}
+});
 
 function renderInline(line: string, keyPrefix: string): React.ReactNode[] {
   const parts: React.ReactNode[] = [];
@@ -68,7 +68,7 @@ function renderInline(line: string, keyPrefix: string): React.ReactNode[] {
   return parts;
 }
 
-export const MarkdownText: React.FC<MarkdownTextProps> = ({ text }) => {
+export const MarkdownText: React.FC<MarkdownTextProps> = memo(({ text }) => {
   const segments = text.split(/(```[\s\S]*?```)/g);
 
   return (
@@ -98,4 +98,4 @@ export const MarkdownText: React.FC<MarkdownTextProps> = ({ text }) => {
       })}
     </div>
   );
-};
+});
