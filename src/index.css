@@ -25,6 +25,8 @@ body,
 #root {
   margin: 0;
   padding: 0;
+  position: fixed;
+  inset: 0;
   height: 100%;
   width: 100%;
   background: var(--bg);
@@ -32,6 +34,7 @@ body,
   font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI',
     Roboto, sans-serif;
   overflow: hidden;
+  overscroll-behavior: none;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -348,9 +351,10 @@ body,
 
 .app-shell {
   display: flex;
-  height: 100%;
+  height: var(--app-height, 100%);
   width: 100%;
   position: relative;
+  overflow: hidden;
   background: radial-gradient(
     circle at 50% -10%,
     rgba(59, 130, 246, 0.09),
@@ -452,6 +456,8 @@ body,
 .chat-list {
   flex: 1;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
   padding: 4px 10px;
 }
 
@@ -541,10 +547,9 @@ body,
   align-items: center;
   justify-content: space-between;
   gap: 10px;
+  flex-shrink: 0;
   padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
-  background: rgba(16, 20, 29, 0.72);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: #10141d;
   border-bottom: 1px solid var(--border);
   position: relative;
   z-index: 20;
@@ -708,12 +713,14 @@ body,
   border: none;
   outline: none;
   color: var(--text);
-  font-size: 13px;
+  font-size: 16px;
 }
 
 .model-list {
   max-height: 280px;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
   display: flex;
   flex-direction: column;
   gap: 3px;
@@ -802,7 +809,10 @@ body,
 /* Messages */
 .messages-scroll {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
   padding: 18px 14px;
   display: flex;
   flex-direction: column;
@@ -1010,9 +1020,14 @@ body,
 
 /* Composer */
 .composer-wrap {
+  flex-shrink: 0;
   padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
   background: var(--bg-elevated);
   border-top: 1px solid var(--border);
+}
+
+.app-shell.keyboard-open .composer-wrap {
+  padding-bottom: 8px;
 }
 
 .pending-attachments {
@@ -1062,13 +1077,13 @@ body,
   background: transparent;
   border: none;
   color: var(--text);
-  font-size: 15px;
-  line-height: 21px;
+  font-size: 16px;
+  line-height: 22px;
   min-height: 36px;
   max-height: 130px;
   resize: none;
   outline: none;
-  padding: 7.5px 4px;
+  padding: 7px 4px;
   margin: 0;
   font-family: inherit;
   overflow-y: auto;
@@ -1255,6 +1270,8 @@ body,
 .settings-body {
   flex: 1;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
   padding-right: 2px;
   animation: tabFadeSlide 0.22s var(--ease-spring);
 }
@@ -1359,7 +1376,7 @@ body,
   border: 1px solid var(--border);
   border-radius: 11px;
   padding: 10px 12px;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.45;
   font-family: inherit;
   resize: none;
