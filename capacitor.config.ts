@@ -5,7 +5,8 @@ const config: CapacitorConfig = {
   appName: 'Lumen',
   webDir: 'dist',
   ios: {
-    contentInset: 'never'
+    contentInset: 'never',
+    scrollEnabled: false
   }
 };
 
