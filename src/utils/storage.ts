@@ -1,15 +1,13 @@
 import { AppSettings, ChatSession } from '../types';
 
-const SETTINGS_KEY = 'xdr_ai_settings_v1';
-const CHATS_KEY = 'xdr_ai_chats_v1';
-const ACTIVE_CHAT_KEY = 'xdr_ai_active_chat_v1';
+const SETTINGS_KEY = 'lumen_ai_settings_v2';
+const CHATS_KEY = 'lumen_ai_chats_v1';
+const ACTIVE_CHAT_KEY = 'lumen_ai_active_chat_v1';
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  apiKey: '',
-  baseUrl: 'https://api.groq.com/openai/v1',
-  defaultModel: 'llama-3.3-70b-versatile',
+  defaultModel: 'openai/gpt-oss-120b',
   defaultSystemPrompt:
-    'Eres un asistente de IA útil, directo y claro. Responde en el idioma del usuario.',
+    'You are Lumen, a helpful, concise, and intelligent AI assistant.',
   temperature: 0.7,
   autoSpeak: false
 };
@@ -25,7 +23,11 @@ export function loadSettings(): AppSettings {
 }
 
 export function saveSettings(settings: AppSettings): void {
-  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  try {
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  } catch {
+    // ignore quota errors for small settings
+  }
 }
 
 export function loadChats(): ChatSession[] {
@@ -40,7 +42,30 @@ export function loadChats(): ChatSession[] {
 }
 
 export function saveChats(chats: ChatSession[]): void {
-  localStorage.setItem(CHATS_KEY, JSON.stringify(chats));
+  try {
+    localStorage.setItem(CHATS_KEY, JSON.stringify(chats));
+  } catch {
+    // If localStorage quota is exceeded (e.g., many base64 photos), strip old image data URLs
+    try {
+      const trimmed = chats.map((chat, chatIdx) => ({
+        ...chat,
+        messages: chat.messages.map((msg, msgIdx) => {
+          const isRecent =
+            chatIdx === 0 && msgIdx >= chat.messages.length - 6;
+          if (isRecent || !msg.attachments) return msg;
+          return {
+            ...msg,
+            attachments: msg.attachments.map((att) =>
+              att.type === 'image' ? { ...att, data: '' } : att
+            )
+          };
+        })
+      }));
+      localStorage.setItem(CHATS_KEY, JSON.stringify(trimmed));
+    } catch {
+      // ignore if still out of storage
+    }
+  }
 }
 
 export function loadActiveChatId(): string | null {
@@ -48,9 +73,13 @@ export function loadActiveChatId(): string | null {
 }
 
 export function saveActiveChatId(id: string | null): void {
-  if (id) {
-    localStorage.setItem(ACTIVE_CHAT_KEY, id);
-  } else {
-    localStorage.removeItem(ACTIVE_CHAT_KEY);
+  try {
+    if (id) {
+      localStorage.setItem(ACTIVE_CHAT_KEY, id);
+    } else {
+      localStorage.removeItem(ACTIVE_CHAT_KEY);
+    }
+  } catch {
+    // ignore
   }
 }
