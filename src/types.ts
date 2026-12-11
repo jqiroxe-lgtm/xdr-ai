@@ -1,11 +1,13 @@
 export type Role = 'system' | 'user' | 'assistant';
 
+export type ProviderId = 'groq' | 'openrouter';
+
 export interface Attachment {
   id: string;
   name: string;
   type: 'image' | 'text';
   mimeType: string;
-  /** Data URL for images, or raw text content for text/code files */
+  /** Compressed Data URL for images, or raw text content for text/code files */
   data: string;
   size: number;
 }
@@ -29,8 +31,6 @@ export interface ChatSession {
 }
 
 export interface AppSettings {
-  apiKey: string;
-  baseUrl: string;
   defaultModel: string;
   defaultSystemPrompt: string;
   temperature: number;
@@ -40,5 +40,8 @@ export interface AppSettings {
 export interface ModelOption {
   id: string;
   label: string;
+  providerId: ProviderId;
+  providerName: string;
+  tag?: string;
   vision?: boolean;
 }
