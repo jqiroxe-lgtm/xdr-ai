@@ -200,6 +200,7 @@ export default function App() {
 
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
 
   const [isRecording, setIsRecording] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
@@ -232,6 +233,53 @@ export default function App() {
   useEffect(() => {
     saveActiveChatId(activeChat?.id ?? null);
   }, [activeChat?.id]);
+
+  // Keep layout locked cleanly to iOS visualViewport when soft keyboard opens/closes
+  useEffect(() => {
+    const vv = window.visualViewport;
+    let baselineHeight = vv ? vv.height : window.innerHeight;
+
+    const syncViewport = () => {
+      const currentHeight = vv ? vv.height : window.innerHeight;
+      if (currentHeight > baselineHeight) {
+        baselineHeight = currentHeight;
+      }
+      document.documentElement.style.setProperty(
+        '--app-height',
+        `${currentHeight}px`
+      );
+      const isKb = currentHeight < baselineHeight - 120;
+      setKeyboardOpen(isKb);
+      if (window.scrollY !== 0 || window.scrollX !== 0) {
+        window.scrollTo(0, 0);
+      }
+      if (isKb && isNearBottomRef.current) {
+        requestAnimationFrame(() => {
+          const el = messagesScrollRef.current;
+          if (el) el.scrollTop = el.scrollHeight;
+        });
+      }
+    };
+
+    const handleOrientation = () => {
+      baselineHeight = window.visualViewport
+        ? window.visualViewport.height
+        : window.innerHeight;
+      syncViewport();
+    };
+
+    syncViewport();
+    vv?.addEventListener('resize', syncViewport);
+    vv?.addEventListener('scroll', syncViewport);
+    window.addEventListener('resize', syncViewport);
+    window.addEventListener('orientationchange', handleOrientation);
+    return () => {
+      vv?.removeEventListener('resize', syncViewport);
+      vv?.removeEventListener('scroll', syncViewport);
+      window.removeEventListener('resize', syncViewport);
+      window.removeEventListener('orientationchange', handleOrientation);
+    };
+  }, []);
 
   useEffect(() => {
     const el = textareaRef.current;
@@ -662,7 +710,7 @@ export default function App() {
   const totalMessages = chats.reduce((acc, c) => acc + c.messages.length, 0);
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${keyboardOpen ? 'keyboard-open' : ''}`}>
       <div
         className={`sidebar-backdrop ${sidebarOpen ? 'open' : ''}`}
         onClick={() => setSidebarOpen(false)}
@@ -853,6 +901,7 @@ export default function App() {
               ref={textareaRef}
               className="composer-input"
               rows={1}
+              enterKeyHint="send"
               placeholder={
                 isTranscribing ? 'Transcribing voice...' : 'Message Lumen...'
               }
@@ -1255,4 +1304,4 @@ function SettingsModal({
       </div>
     </div>
   );
-                      }
+}
