@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.xdr.ai',
+  appId: 'com.lumen.ai',
   appName: 'Lumen',
   webDir: 'dist',
   ios: {

@@ -68,13 +68,13 @@ jobs:
       - name: Package unsigned IPA
         run: |
           mkdir -p build/ipa/Payload
-          cp -r build/App.xcarchive/Products/Applications/App.app build/ipa/Payload/
+          cp -a build/App.xcarchive/Products/Applications/App.app build/ipa/Payload/
           cd build/ipa
-          zip -r ../../XDR-AI-unsigned.ipa Payload
+          zip -ry ../../Lumen-unsigned.ipa Payload
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
         with:
-          name: XDR-AI-unsigned-ipa
-          path: XDR-AI-unsigned.ipa
+          name: Lumen-unsigned-ipa
+          path: Lumen-unsigned.ipa
           retention-days: 30

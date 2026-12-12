@@ -47,8 +47,8 @@ workflows:
       - name: Package unsigned IPA
         script: |
           mkdir -p build/ipa/Payload
-          cp -r build/App.xcarchive/Products/Applications/App.app build/ipa/Payload/
+          cp -a build/App.xcarchive/Products/Applications/App.app build/ipa/Payload/
           cd build/ipa
-          zip -r ../../XDR-AI-unsigned.ipa Payload
+          zip -ry ../../Lumen-unsigned.ipa Payload
     artifacts:
-      - XDR-AI-unsigned.ipa
+      - Lumen-unsigned.ipa
